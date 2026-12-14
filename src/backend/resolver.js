@@ -2,6 +2,7 @@
 import Resolver from '@forge/resolver';
 import { extractFromPage } from './extract.js';
 import { createReminders, listObligations } from './actions.js';
+import { availableModels } from './llm.js';
 import {
   deletePageExtraction,
   getConfig,
@@ -67,6 +68,15 @@ resolver.define('delete', async (req) => {
   if (!pageId) return { error: 'No page id.' };
   await deletePageExtraction(String(pageId));
   return { ok: true };
+});
+
+/** Diagnostic: which Claude models this site can call. */
+resolver.define('debugModels', async () => {
+  try {
+    return { models: await availableModels() };
+  } catch (error) {
+    return { error: String(error?.message ?? error) };
+  }
 });
 
 export const handler = resolver.getDefinitions();
