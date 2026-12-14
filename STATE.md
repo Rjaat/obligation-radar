@@ -1,8 +1,8 @@
 # STATE — resume here
 
 **Deadline:** Codegeist 2026, 22 Dec 2026 12:00 PM PT = **23 Dec, 1:30 AM IST**
-**Current phase:** Day 1 complete — scaffolded, tests green, not yet deployed
-**Status:** 🟡 code written, `forge register` / `deploy` / `install` still to run
+**Current phase:** Day 1 — deployed to development (v2.1.0), installing to demo site
+**Status:** 🟢 deployed, Runs on Atlassian eligible. Install + first extraction test pending.
 
 ## Key facts
 
@@ -14,21 +14,24 @@
 | Prize ceiling | $15,000 + $1,500 (one bonus) |
 | Node requirement | 22.x LTS or 24.x — **23 is unsupported** |
 | Forge CLI | not installed on this machine yet |
-| `app.id` | placeholder in `manifest.yml`, filled by `forge register` |
+| `app.id` | `ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2` |
+| Deployed version | 2.1.0 (development) |
+| Runs on Atlassian | eligible |
 
 ## Next actions
 
-1. [ ] `nvm install --lts && nvm use --lts` (must be 22 or 24)
-2. [ ] `npm install -g @forge/cli && forge login`
-3. [ ] `npm install && forge register` → commits a real `app.id`
-4. [ ] `forge deploy && forge install --demo-site`
-5. [ ] Verify the content action renders and the LLM call returns text
-6. [ ] Seed the demo site with `examples/sample-contract.md`
-7. [ ] Dashboard + create-reminders against a real Jira project
-8. [ ] Enable MCP tools in admin, connect one external client
-9. [ ] Test the Rovo agent
-10. [ ] Record the video from `docs/DEMO-SCRIPT.md`
-11. [ ] Submit on Devpost before 22 Dec 12:00 PM PT
+1. [x] Node 22.24.0 via nvm
+2. [x] Forge CLI 16.1.0, logged in
+3. [x] `forge register` → app id committed
+4. [x] `forge deploy` → v2.1.0, lint clean, Runs on Atlassian eligible
+5. [ ] `forge install --demo-site`
+6. [ ] Verify the content action renders and the LLM call returns text
+7. [ ] Seed the demo site with `examples/sample-contract.md`
+8. [ ] Dashboard + create-reminders against a real Jira project
+9. [ ] Enable MCP tools in admin, connect one external client
+10. [ ] Test the Rovo agent
+11. [ ] Record the video from `docs/DEMO-SCRIPT.md`
+12. [ ] Submit on Devpost before 22 Dec 12:00 PM PT
 
 ## Known unknowns
 
@@ -48,3 +51,4 @@
 | 14 Dec | `null` + "not stated" as a first-class UI state | The differentiator; also the honest behaviour |
 | 14 Dec | Validation drops unquoted items | Prompt alone cannot guarantee no invention |
 | 14 Dec | One app, three surfaces (UI, MCP, Rovo) | Same actions, three ways to reach them; hits two bonus tracks |
+| 14 Dec | `forge deploy --no-verify` fallback | Pre-deployment check can exceed the 300s timeout on slow links |
