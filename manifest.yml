@@ -1,0 +1,128 @@
+app:
+  # Replace after `forge register`. Keep the ari: prefix.
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_APP_ID
+  runtime:
+    name: nodejs22.x
+
+permissions:
+  scopes:
+    - read:confluence-content.all
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+modules:
+  confluence:contentAction:
+    - key: extract-obligations
+      title: Extract obligations
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+
+  confluence:globalPage:
+    - key: obligation-radar
+      title: Obligation Radar
+      route: obligation-radar
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+
+  function:
+    - key: resolver
+      handler: backend/resolver.handler
+    - key: listObligations
+      handler: backend/actions.listObligations
+    - key: upcomingRenewals
+      handler: backend/actions.upcomingRenewals
+    - key: createReminders
+      handler: backend/actions.createReminders
+
+  action:
+    - key: list-obligations
+      name: List obligations
+      function: listObligations
+      actionVerb: GET
+      description: >-
+        List the contractual obligations extracted from Confluence contract pages.
+        Optionally filter by space key or by a single page id.
+      inputs:
+        spaceKey:
+          title: Space key
+          type: string
+          required: false
+          description: Restrict results to one Confluence space.
+        pageId:
+          title: Page id
+          type: string
+          required: false
+          description: Restrict results to one Confluence page.
+
+    - key: upcoming-renewals
+      name: Upcoming renewals
+      function: upcomingRenewals
+      actionVerb: GET
+      description: >-
+        Find obligations with a due date inside the next N days, including renewal
+        and termination-notice deadlines. Use this before creating reminders.
+      inputs:
+        withinDays:
+          title: Days ahead
+          type: integer
+          required: true
+          description: How many days ahead to look. 90 is a sensible default.
+
+    - key: create-reminders
+      name: Create reminder issues
+      function: createReminders
+      actionVerb: CREATE
+      description: >-
+        Create Jira issues for obligations due within N days, one issue per
+        obligation, with the due date set from the contract.
+      inputs:
+        withinDays:
+          title: Days ahead
+          type: integer
+          required: true
+          description: Create reminders for obligations due within this many days.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project that should receive the reminder issues.
+
+  rovo:mcp:
+    - key: obligation-radar-mcp
+      name: Obligation Radar
+      tools:
+        - list-obligations
+        - upcoming-renewals
+        - create-reminders
+
+  rovo:agent:
+    - key: obligation-agent
+      name: Obligation Radar
+      description: >-
+        Answers questions about contractual obligations and renewal deadlines
+        stored in Confluence, and can open Jira reminders.
+      prompt: resource:agentPrompt;prompts/agent.txt
+      conversationStarters:
+        - What renews in the next 90 days?
+        - Which contracts have a notice period I might miss?
+        - Create reminders for everything due this quarter
+      actions:
+        - list-obligations
+        - upcoming-renewals
+        - create-reminders
+
+  llm:
+    - key: obligation-llm
+      model:
+        - claude
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agentPrompt
+    path: prompts
