@@ -102,3 +102,6 @@ had the app installed.
 | Extraction returns `[]` | page has no contract text, or text under 80 chars | paste the contract into the page body |
 | Jira 400 on create | project key wrong, or no Task issue type | set a valid key in the dashboard |
 | MCP client cannot connect | external exposure not enabled | step 5 above |
+| `forge` commands hang or `ENETUNREACH` on an IPv6 address | broken IPv6 on the network | prefix commands with `NODE_OPTIONS=--dns-result-order=ipv4first` |
+| `forge deploy` times out at "Packaging app files" | `node_modules` in the upload | keep `.forgeignore`; it excludes `node_modules` |
+| deploy asks for `MAJOR_VERSION_RULE` approval | module set changed (e.g. adding a webtrigger) | `forge deploy --approve MAJOR_VERSION_RULE` |

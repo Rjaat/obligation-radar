@@ -148,6 +148,7 @@ function Dashboard() {
   const [withinDays, setWithinDays] = useState('90');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [models, setModels] = useState(null);
 
   const load = useCallback(async () => {
     const [listed, cfg] = await Promise.all([invoke('list'), invoke('getConfig')]);
@@ -189,6 +190,16 @@ function Dashboard() {
       setBusy(false);
     }
   }, [projectKey, withinDays]);
+
+  const checkModels = useCallback(async () => {
+    setModels({ loading: true });
+    try {
+      const response = await invoke('debugModels');
+      setModels(response?.error ? { error: response.error } : { list: response?.models ?? [] });
+    } catch (err) {
+      setModels({ error: String(err?.message ?? err) });
+    }
+  }, []);
 
   const obligations = data?.obligations ?? [];
   const dueSoon = useMemo(
@@ -255,6 +266,27 @@ function Dashboard() {
           <ObligationRow key={`${item.pageId}-${item.summary}-${index}`} item={item} />
         ))
       )}
+
+      <Box paddingBlockStart="space.200">
+        <Inline space="space.100" alignBlock="center">
+          <Button onClick={checkModels}>Check available models</Button>
+          {models?.loading ? <Spinner size="small" /> : null}
+        </Inline>
+        {models?.error ? (
+          <SectionMessage appearance="error" title="Model check failed">
+            <Text>{models.error}</Text>
+          </SectionMessage>
+        ) : null}
+        {models?.list ? (
+          <Text size="small">
+            {models.list.length
+              ? models.list
+                  .map((m) => `${m.model ?? m.id ?? 'unknown'} (${m.status ?? '?'})`)
+                  .join(', ')
+              : 'No models returned.'}
+          </Text>
+        ) : null}
+      </Box>
     </Stack>
   );
 }

@@ -54,3 +54,5 @@
 | 14 Dec | Validation drops unquoted items | Prompt alone cannot guarantee no invention |
 | 14 Dec | One app, three surfaces (UI, MCP, Rovo) | Same actions, three ways to reach them; hits two bonus tracks |
 | 14 Dec | `forge deploy --no-verify` fallback | Pre-deployment check can exceed the 300s timeout on slow links |
+| 14 Dec | No `webtrigger` module | It drops the Runs on Atlassian badge, which is a selling point. Diagnostics live in the dashboard instead |
+| 14 Dec | `NODE_OPTIONS=--dns-result-order=ipv4first` | This network has broken IPv6; Forge CLI fails with ENETUNREACH otherwise |
