@@ -1,0 +1,11 @@
+# Keep the deploy package small. Forge bundles app code; these are not needed
+# at runtime and slow the upload down.
+node_modules/
+.git/
+.forge/
+docs/
+tests/
+examples/
+coverage/
+*.log
+.DS_Store

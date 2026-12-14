@@ -2,6 +2,13 @@ app:
   id: ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2
   runtime:
     name: nodejs22.x
+  rovo:
+    tag: oradar
+    description: Extract contract obligations and track renewal deadlines
+    keywords:
+      - contracts
+      - obligations
+      - renewals
 
 permissions:
   scopes:
