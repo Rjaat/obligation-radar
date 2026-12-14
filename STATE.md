@@ -15,7 +15,9 @@
 | Node requirement | 22.x LTS or 24.x — **23 is unsupported** |
 | Forge CLI | not installed on this machine yet |
 | `app.id` | `ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2` |
-| Deployed version | 2.1.0 (development) |
+| Deployed version | 2.3.0 (development) |
+| Demo site | https://one-atlas-nhqn.atlassian.net |
+| Installed on | Confluence + Jira |
 | Runs on Atlassian | eligible |
 
 ## Next actions
@@ -24,8 +26,8 @@
 2. [x] Forge CLI 16.1.0, logged in
 3. [x] `forge register` → app id committed
 4. [x] `forge deploy` → v2.1.0, lint clean, Runs on Atlassian eligible
-5. [ ] `forge install --demo-site`
-6. [ ] Verify the content action renders and the LLM call returns text
+5. [x] Installed on Confluence and Jira at one-atlas-nhqn.atlassian.net
+6. [ ] Verify the content action renders and the LLM call returns text (blocked on first manual test)
 7. [ ] Seed the demo site with `examples/sample-contract.md`
 8. [ ] Dashboard + create-reminders against a real Jira project
 9. [ ] Enable MCP tools in admin, connect one external client
