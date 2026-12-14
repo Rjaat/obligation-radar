@@ -1,6 +1,5 @@
 app:
-  # Replace after `forge register`. Keep the ari: prefix.
-  id: ari:cloud:ecosystem::app/REPLACE_WITH_APP_ID
+  id: ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2
   runtime:
     name: nodejs22.x
 
@@ -45,8 +44,8 @@ modules:
       function: listObligations
       actionVerb: GET
       description: >-
-        List the contractual obligations extracted from Confluence contract pages.
-        Optionally filter by space key or by a single page id.
+        List the contractual obligations extracted from Confluence contract
+        pages. Optionally filter by space key or by a single page id.
       inputs:
         spaceKey:
           title: Space key
@@ -64,8 +63,9 @@ modules:
       function: upcomingRenewals
       actionVerb: GET
       description: >-
-        Find obligations with a due date inside the next N days, including renewal
-        and termination-notice deadlines. Use this before creating reminders.
+        Find obligations with a due date inside the next N days, including
+        renewal and termination-notice deadlines. Use this before creating
+        reminders.
       inputs:
         withinDays:
           title: Days ahead
