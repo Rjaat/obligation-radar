@@ -1,38 +1,53 @@
 /**
  * Forge LLM wrapper.
  *
- * The SDK is in Preview and the response shape has moved around, so read the
- * text defensively rather than assuming one field.
+ * Model IDs are specific (see Forge LLMs models). `temperature` is omitted on
+ * purpose: several Claude models reject sampling parameters, and we want the
+ * same request to work across tiers.
  */
-import { chat } from '@forge/llm';
+import { chat, list } from '@forge/llm';
 
-export const MODEL = 'claude';
+export const MODEL = 'claude-sonnet-5';
 
-export function readLlmText(response) {
-  if (!response) return '';
-  if (typeof response === 'string') return response;
-  if (typeof response.text === 'string') return response.text;
-  if (typeof response.content === 'string') return response.content;
-  if (Array.isArray(response.content)) {
-    return response.content
+/** Content is `string | ContentPart[]`; flatten either into text. */
+export function contentToText(content) {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content
       .map((part) => (typeof part === 'string' ? part : part?.text ?? ''))
       .join('');
   }
-  const choice = response.choices?.[0];
-  if (choice?.message?.content) return choice.message.content;
-  if (typeof choice?.text === 'string') return choice.text;
-  if (typeof response.message?.content === 'string') return response.message.content;
   return '';
 }
 
-export async function complete({ system, user, temperature = 0 }) {
+/** Read the assistant text out of an LlmResponse, defensively. */
+export function readLlmText(response) {
+  if (!response) return '';
+  if (typeof response === 'string') return response;
+
+  const choice = response.choices?.[0];
+  if (choice?.message) return contentToText(choice.message.content);
+  if (choice?.text) return contentToText(choice.text);
+
+  if (response.content !== undefined) return contentToText(response.content);
+  if (typeof response.text === 'string') return response.text;
+  return '';
+}
+
+export async function complete({ system, user, model = MODEL, maxTokens = 2000 }) {
   const response = await chat({
-    model: MODEL,
-    temperature,
+    model,
+    max_completion_tokens: maxTokens,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
   });
   return readLlmText(response);
+}
+
+/** Debug helper: which models this site can actually use. */
+export async function availableModels() {
+  const response = await list();
+  return response?.models ?? [];
 }
