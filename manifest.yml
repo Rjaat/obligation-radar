@@ -106,7 +106,7 @@ modules:
       description: >-
         Answers questions about contractual obligations and renewal deadlines
         stored in Confluence, and can open Jira reminders.
-      prompt: resource:agentPrompt;prompts/agent.txt
+      prompt: resource:agentPrompt;agent.txt
       conversationStarters:
         - What renews in the next 90 days?
         - Which contracts have a notice period I might miss?
