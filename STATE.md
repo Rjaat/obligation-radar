@@ -1,8 +1,8 @@
 # STATE — resume here
 
 **Deadline:** Codegeist 2026, 22 Dec 2026 12:00 PM PT = **23 Dec, 1:30 AM IST**
-**Current phase:** Day 1 — extraction verified; v3.2.0 fixes the Jira due date. Waiting on a project key for the create-reminders test.
-**Status:** 🟢 v3.2.0 live; extraction correct, Jira due date now the action date. Create-reminders test pending a project key.
+**Current phase:** Day 1 — v3.3.0 adds a project picker. Awaiting the project list and the create-reminders run.
+**Status:** 🟢 v3.3.0 live; extraction correct, Jira due date fixed, dashboard can list/choose Jira projects. Create-reminders run pending.
 
 ## Key facts
 
@@ -15,7 +15,7 @@
 | Node requirement | 22.x LTS or 24.x — **23 is unsupported** |
 | Forge CLI | not installed on this machine yet |
 | `app.id` | `ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2` |
-| Deployed version | 3.2.0 (development) |
+| Deployed version | 3.3.0 (development) |
 | Demo site | https://one-atlas-nhqn.atlassian.net |
 | Installed on | Confluence + Jira |
 | Runs on Atlassian | eligible |
@@ -44,6 +44,7 @@
 - **`rovo:mcp` / `rovo:agent` manifest validation.** Both are Preview. If either blocks
   `forge deploy`, deploy the main app first, then add the bonus modules in a second
   commit so the working app is never blocked.
+- **Whether the site has any Jira projects the app can see.** The picker will answer this; if empty, create a team-managed project and reload.
 - **Jira creation path (still unverified).** `createReminders`/Jira issue creation is still unverified end to end. Needs a real project key; expected 1 issue (renewal, 2026-12-31).
 - **Confluence scope grant.** v3.0.0 upgraded both installs; the retest is the proof. If the 401 persists, clean-uninstall/reinstall rather than another upgrade.
 - **`app.rovo` metadata.** Required for `rovo:mcp` apps from 5 Jan 2027. Not needed for
@@ -64,6 +65,7 @@
 | 15 Dec | Content action must enrich obligations with `actionDate`/`daysUntilAction` | It returned raw model objects, so the page UI showed "no date" even though the dashboard computed it. Shared via `enrichObligations` in `lib/dates.js` |
 | 15 Dec | Confluence v2 `/wiki/api/v2/pages/{id}?body-format=storage` + `read:page:confluence` | Old `/rest/api/content` returned 401 "scope does not match" with only `read:confluence-content.all`. v2 is the modern endpoint and its scope is explicit |
 | 15 Dec | Scope bump = major version (3.0.0) | Forge treats a scope change as a major version; deploy needs `--approve MAJOR_VERSION_RULE` and an install upgrade to grant the scope |
+| 15 Dec | Dashboard project picker (list/use) | Removes manual key hunting and answers whether the site has visible Jira projects; the app lists them with its own read:jira-work access |
 | 15 Dec | Jira issue due date = action date, not due date | The renewal's due date is 2027-03-01 but the deadline to act is 2026-12-31; using dueDate would put the issue after the deadline. `resolveDueDate` prefers actionDate |
 | 15 Dec | No date inference for deliverable ("90 days of Effective Date" → not stated) | The no-inference rule is the product; inventing 2026-05-30 would contradict it. Demo accepts either |
 | 15 Dec | Verbatim quote check + date-vs-quote alignment | Catches paraphrased quotes and the renewal's 2027-01-01 error. Assignment kept after the model started quoting verbatim; drops now show reasons |
