@@ -1,8 +1,8 @@
 # STATE — resume here
 
 **Deadline:** Codegeist 2026, 22 Dec 2026 12:00 PM PT = **23 Dec, 1:30 AM IST**
-**Current phase:** Day 1 — v3.0.0 deployed and upgraded. Retest extraction after the Confluence scope fix.
-**Status:** 🟢 v3.0.0 (scope bump) deployed + upgraded on Confluence and Jira. Extraction retest pending.
+**Current phase:** Day 1 — extraction verified on v3.1.0. Dashboard and Jira reminders are the remaining untested paths.
+**Status:** 🟢 v3.1.0 live; extraction returns 4 correct obligations. Dashboard + create-reminders pending.
 
 ## Key facts
 
@@ -15,7 +15,7 @@
 | Node requirement | 22.x LTS or 24.x — **23 is unsupported** |
 | Forge CLI | not installed on this machine yet |
 | `app.id` | `ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2` |
-| Deployed version | 3.0.0 (development) |
+| Deployed version | 3.1.0 (development; CLI shows major 3) |
 | Demo site | https://one-atlas-nhqn.atlassian.net |
 | Installed on | Confluence + Jira |
 | Runs on Atlassian | eligible |
@@ -29,7 +29,7 @@
 5. [x] Installed on Confluence and Jira at one-atlas-nhqn.atlassian.net
 6. [x] v2.5.0 deployed and upgraded on both products
 7. [x] Dashboard loads; model list includes claude-sonnet-5 (active)
-8. [ ] Retest extraction on v3.0.0; verify renewal due 2027-03-01 / notice 60 / act by 2026-12-31, payment due "not stated", no liability row, no non-compete
+8. [x] Extraction verified: renewal 2027-03-01/60/2026-12-31 (16d), payment notice not stated, page titles on all rows, assignment kept verbatim. Deliverable due "not stated" by design (no date inference).
 9. [ ] Seed the demo site with `examples/sample-contract.md`
 10. [ ] Dashboard + create-reminders against a real Jira project
 11. [ ] Enable MCP tools in admin, connect one external client
@@ -44,6 +44,7 @@
 - **`rovo:mcp` / `rovo:agent` manifest validation.** Both are Preview. If either blocks
   `forge deploy`, deploy the main app first, then add the bonus modules in a second
   commit so the working app is never blocked.
+- **Jira creation path.** `createReminders`/Jira issue creation is still unverified end to end. Needs a real project key; expected 1 issue (renewal, 2026-12-31).
 - **Confluence scope grant.** v3.0.0 upgraded both installs; the retest is the proof. If the 401 persists, clean-uninstall/reinstall rather than another upgrade.
 - **`app.rovo` metadata.** Required for `rovo:mcp` apps from 5 Jan 2027. Not needed for
   this submission but add it if the app stays live.
@@ -63,4 +64,6 @@
 | 15 Dec | Content action must enrich obligations with `actionDate`/`daysUntilAction` | It returned raw model objects, so the page UI showed "no date" even though the dashboard computed it. Shared via `enrichObligations` in `lib/dates.js` |
 | 15 Dec | Confluence v2 `/wiki/api/v2/pages/{id}?body-format=storage` + `read:page:confluence` | Old `/rest/api/content` returned 401 "scope does not match" with only `read:confluence-content.all`. v2 is the modern endpoint and its scope is explicit |
 | 15 Dec | Scope bump = major version (3.0.0) | Forge treats a scope change as a major version; deploy needs `--approve MAJOR_VERSION_RULE` and an install upgrade to grant the scope |
+| 15 Dec | No date inference for deliverable ("90 days of Effective Date" → not stated) | The no-inference rule is the product; inventing 2026-05-30 would contradict it. Demo accepts either |
+| 15 Dec | Verbatim quote check + date-vs-quote alignment | Catches paraphrased quotes and the renewal's 2027-01-01 error. Assignment kept after the model started quoting verbatim; drops now show reasons |
 | 15 Dec | Sample contract aligned to demo: start 1 Mar 2026, expiry 1 Mar 2027, liability clause removed | The old file had a cap clause and a 3 Jan start, contradicting the demo's "no cap / 31 Dec" beats |
