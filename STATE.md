@@ -1,8 +1,8 @@
 # STATE — resume here
 
 **Deadline:** Codegeist 2026, 22 Dec 2026 12:00 PM PT = **23 Dec, 1:30 AM IST**
-**Current phase:** Day 1 — deployed to development (v2.1.0), installing to demo site
-**Status:** 🟢 v2.4.0 deployed and installed. First extraction test is the remaining unknown.
+**Current phase:** Day 1 — v2.5.0 deployed and installed. Waiting on first real extraction test.
+**Status:** 🟢 v2.5.0 deployed + upgraded on Confluence and Jira. First click test pending.
 
 ## Key facts
 
@@ -15,7 +15,7 @@
 | Node requirement | 22.x LTS or 24.x — **23 is unsupported** |
 | Forge CLI | not installed on this machine yet |
 | `app.id` | `ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2` |
-| Deployed version | 2.4.0 (development) |
+| Deployed version | 2.5.0 (development) |
 | Demo site | https://one-atlas-nhqn.atlassian.net |
 | Installed on | Confluence + Jira |
 | Runs on Atlassian | eligible |
@@ -27,14 +27,15 @@
 3. [x] `forge register` → app id committed
 4. [x] `forge deploy` → v2.1.0, lint clean, Runs on Atlassian eligible
 5. [x] Installed on Confluence and Jira at one-atlas-nhqn.atlassian.net
-6. [ ] Open dashboard → Check available models → record the list
-7. [ ] Extract from a page with `examples/sample-contract.md`; verify 60-day notice and act-by 2026-12-31
-8. [ ] Seed the demo site with `examples/sample-contract.md`
-9. [ ] Dashboard + create-reminders against a real Jira project
-10. [ ] Enable MCP tools in admin, connect one external client
-11. [ ] Test the Rovo agent
-12. [ ] Record the video from `docs/DEMO-SCRIPT.md`
-13. [ ] Submit on Devpost before 22 Dec 12:00 PM PT
+6. [x] v2.5.0 deployed and upgraded on both products
+7. [ ] Open dashboard → Check available models → record the list
+8. [ ] Extract from a page with `examples/sample-contract.md`; verify 60-day notice and act-by 2026-12-31
+9. [ ] Seed the demo site with `examples/sample-contract.md`
+10. [ ] Dashboard + create-reminders against a real Jira project
+11. [ ] Enable MCP tools in admin, connect one external client
+12. [ ] Test the Rovo agent
+13. [ ] Record the video from `docs/DEMO-SCRIPT.md`
+14. [ ] Submit on Devpost before 22 Dec 12:00 PM PT
 
 ## Known unknowns
 
@@ -57,3 +58,4 @@
 | 14 Dec | `forge deploy --no-verify` fallback | Pre-deployment check can exceed the 300s timeout on slow links |
 | 14 Dec | No `webtrigger` module | It drops the Runs on Atlassian badge, which is a selling point. Diagnostics live in the dashboard instead |
 | 14 Dec | `NODE_OPTIONS=--dns-result-order=ipv4first` | This network has broken IPv6; Forge CLI fails with ENETUNREACH otherwise |
+| 15 Dec | `@forge/resolver` v2 must use `makeResolver`, not `new Resolver()` | The default import crashed the bundle at load (`out_namespaceObject is not a constructor`); every resolver call hung. Dashboard now shows errors instead of spinning |
