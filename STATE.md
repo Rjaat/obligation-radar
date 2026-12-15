@@ -1,8 +1,8 @@
 # STATE — resume here
 
 **Deadline:** Codegeist 2026, 22 Dec 2026 12:00 PM PT = **23 Dec, 1:30 AM IST**
-**Current phase:** Day 1 — v3.3.0 adds a project picker. Awaiting the project list and the create-reminders run.
-**Status:** 🟢 v3.3.0 live; extraction correct, Jira due date fixed, dashboard can list/choose Jira projects. Create-reminders run pending.
+**Current phase:** Day 1 complete — end-to-end path verified (extract → dashboard → project picker → Jira issue). Next: video, submission, MCP/Rovo checks.
+**Status:** 🟢 v3.3.0 live and end-to-end verified with a real Jira issue in LEO. User reports success; key/date confirmation pending.
 
 ## Key facts
 
@@ -44,6 +44,8 @@
 - **`rovo:mcp` / `rovo:agent` manifest validation.** Both are Preview. If either blocks
   `forge deploy`, deploy the main app first, then add the bonus modules in a second
   commit so the working app is never blocked.
+- **Jira issue key/URL and due-date confirmation** from the successful create-reminders run (user reports success, details pending).
+- **Rovo/MCP preview modules** are not yet exercised end to end; test before the video.
 - **Whether the site has any Jira projects the app can see.** The picker will answer this; if empty, create a team-managed project and reload.
 - **Jira creation path (still unverified).** `createReminders`/Jira issue creation is still unverified end to end. Needs a real project key; expected 1 issue (renewal, 2026-12-31).
 - **Confluence scope grant.** v3.0.0 upgraded both installs; the retest is the proof. If the 401 persists, clean-uninstall/reinstall rather than another upgrade.
