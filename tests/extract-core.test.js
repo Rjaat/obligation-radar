@@ -12,6 +12,7 @@ import {
   addDays,
   daysUntil,
   enrichObligations,
+  extractIsoDates,
   isIsoDate,
   subtractDays,
 } from '../src/lib/dates.js';
@@ -140,6 +141,104 @@ test('enrichObligations adds the action date and countdown', () => {
   const [undated] = enrichObligations([{ dueDate: null, noticeDays: 60 }]);
   assert.equal(undated.actionDate, null);
   assert.equal(undated.daysUntilAction, null);
+});
+
+test('extractIsoDates parses natural and ISO dates', () => {
+  assert.deepEqual(
+    extractIsoDates('Expires 1 March 2027; starts March 1, 2026; due 2027-03-01'),
+    ['2026-03-01', '2027-03-01'],
+  );
+});
+
+test('normalizeObligation corrects a renewal date to the one date in its quote', () => {
+  const quote =
+    'This Agreement expires on 1 March 2027 and shall automatically renew for successive twelve (12) month terms unless either party gives written notice of non-renewal at least sixty (60) days before the end of the then-current term.';
+  const { obligation, reason } = normalizeObligation(
+    {
+      type: 'renewal',
+      summary: 'Either party must give 60 days notice to prevent automatic renewal.',
+      dueDate: '2027-01-01',
+      noticeDays: 60,
+      sourceQuote: quote,
+    },
+    quote,
+  );
+  assert.equal(reason, null);
+  assert.equal(obligation.dueDate, '2027-03-01');
+  assert.equal(obligation.noticeDays, 60);
+});
+
+test('normalizeObligation does not use a payment term as notice', () => {
+  const quote =
+    'Customer will pay Supplier USD 12,000 per month, invoiced on the first business day of each month, payable within thirty (30) days of the invoice date.';
+  const { obligation } = normalizeObligation(
+    {
+      type: 'payment',
+      summary: 'Customer pays USD 12,000 per month.',
+      dueDate: null,
+      noticeDays: 30,
+      sourceQuote: quote,
+    },
+    quote,
+  );
+  assert.equal(obligation.noticeDays, null);
+  assert.equal(obligation.dueDate, null);
+});
+
+test('normalizeObligation drops a paraphrased quote when page text is supplied', () => {
+  const pageText =
+    'Neither party may assign this Agreement without the prior written consent of the other party, except to a successor in a merger.';
+  const { obligation, reason } = normalizeObligation(
+    {
+      type: 'compliance',
+      summary: 'Assignment requires consent.',
+      sourceQuote:
+        "Neither party may assign the Agreement without the other party's prior written consent, except to a merger successor.",
+    },
+    pageText,
+  );
+  assert.equal(obligation, null);
+  assert.equal(reason, 'quote not verbatim');
+});
+
+test('normalizeObligation drops an ambiguous renewal date instead of guessing', () => {
+  const quote = 'The Agreement begins on 1 March 2026 and expires on 1 March 2027.';
+  const { obligation } = normalizeObligation(
+    {
+      type: 'renewal',
+      summary: 'Renewal terms.',
+      dueDate: '2027-01-01',
+      noticeDays: 60,
+      sourceQuote: quote,
+    },
+    quote,
+  );
+  assert.equal(obligation.dueDate, null);
+});
+
+test('normalizeExtraction drops non-verbatim items when page text is supplied', () => {
+  const renewalQuote =
+    'This Agreement expires on 1 March 2027 and shall automatically renew for successive twelve (12) month terms unless either party gives written notice of non-renewal at least sixty (60) days before the end of the then-current term.';
+  const { obligations, dropped } = normalizeExtraction(
+    [
+      {
+        type: 'renewal',
+        summary: 'Renewal requires 60 days notice.',
+        dueDate: '2027-03-01',
+        noticeDays: 60,
+        sourceQuote: renewalQuote,
+      },
+      {
+        type: 'compliance',
+        summary: 'Assignment requires consent.',
+        sourceQuote:
+          "Neither party may assign the Agreement without the other party's prior written consent, except to a merger successor.",
+      },
+    ],
+    renewalQuote,
+  );
+  assert.equal(obligations.length, 1);
+  assert.deepEqual(dropped, [{ reason: 'quote not verbatim' }]);
 });
 
 test('sortByUrgency puts soonest action first and undated last', () => {

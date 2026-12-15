@@ -33,7 +33,12 @@ const handlers = {
       pageId: result.page.pageId,
       pageTitle: result.page.title,
       spaceKey: result.page.spaceKey,
-      obligations: enrichObligations(result.obligations),
+      obligations: enrichObligations(result.obligations).map((obligation) => ({
+        ...obligation,
+        pageId: result.page.pageId,
+        pageTitle: result.page.title,
+        spaceKey: result.page.spaceKey,
+      })),
       dropped: result.dropped,
       note: result.note ?? null,
       parsed: result.parsed ?? true,

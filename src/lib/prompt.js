@@ -26,7 +26,12 @@ Rules:
 - If the page does not state a date, use null. Do not infer one from the file name, the upload date, or today's date.
 - If the page does not state a notice period, use null. Do not assume 30 or 60 days.
 - sourceQuote must be copied from the page. If you cannot quote it, do not return the item.
+- Copy sourceQuote as one contiguous sentence, verbatim. Do not paraphrase.
 - A sentence that says a clause does NOT apply is not an obligation. Skip it.
+- noticeDays is only for renewal and termination-notice clauses. Do not put payment
+  terms (for example "net 30" or "within 30 days of invoice") in noticeDays.
+- Use the date stated in the clause you quote for dueDate. Do not compute a
+  different date from the same clause.
 - Return [] if the page contains no obligations.
 - Prefer 3-10 high-quality items over 25 speculative ones.`;
 

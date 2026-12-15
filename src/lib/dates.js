@@ -44,6 +44,47 @@ export function daysUntil(isoDate, today = new Date()) {
   return Math.round((target.getTime() - base.getTime()) / 86_400_000);
 }
 
+const MONTHS = {
+  january: 0,
+  february: 1,
+  march: 2,
+  april: 3,
+  may: 4,
+  june: 5,
+  july: 6,
+  august: 7,
+  september: 8,
+  october: 9,
+  november: 10,
+  december: 11,
+};
+
+const MONTH_ALT =
+  'January|February|March|April|May|June|July|August|September|October|November|December';
+
+/** Explicit full dates in text as ISO strings: "1 March 2027", "March 1, 2027", "2027-03-01". */
+export function extractIsoDates(text) {
+  if (typeof text !== 'string' || !text) return [];
+  const found = new Set();
+  const add = (iso) => {
+    if (isIsoDate(iso)) found.add(iso);
+  };
+
+  for (const m of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) {
+    add(`${m[1]}-${m[2]}-${m[3]}`);
+  }
+  for (const m of text.matchAll(new RegExp(`\\b(\\d{1,2})\\s+(${MONTH_ALT})\\s+(\\d{4})\\b`, 'gi'))) {
+    const month = MONTHS[m[2].toLowerCase()];
+    add(`${m[3]}-${String(month + 1).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`);
+  }
+  for (const m of text.matchAll(new RegExp(`\\b(${MONTH_ALT})\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`, 'gi'))) {
+    const month = MONTHS[m[1].toLowerCase()];
+    add(`${m[3]}-${String(month + 1).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`);
+  }
+
+  return [...found].sort();
+}
+
 /**
  * The date a human actually has to act.
  *

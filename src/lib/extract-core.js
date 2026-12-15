@@ -13,6 +13,7 @@ import {
   MAX_SUMMARY_CHARS,
   OBLIGATION_TYPES,
 } from './schema.js';
+import { extractIsoDates } from './dates.js';
 
 /** Pull the first parseable JSON array or object out of a model response. */
 export function parseJsonLoose(text) {
@@ -101,10 +102,44 @@ function normalizeConfidence(value) {
   return 'medium';
 }
 
+function squash(value) {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+/** True only when the quote appears verbatim in the page text (whitespace-insensitive). */
+export function isVerbatimQuote(quote, pageText) {
+  if (typeof quote !== 'string' || typeof pageText !== 'string') return false;
+  return squash(pageText).toLowerCase().includes(squash(quote).toLowerCase());
+}
+
 /**
+ * A due date has to be supported by the quoted evidence.
+ *
+ * - No explicit date in the quote: keep the model's date.
+ * - Date matches the quote: keep it.
+ * - Renewal/termination with exactly one date in the quote that differs: use
+ *   the quoted date. The quote is the evidence, and a single date is unambiguous.
+ * - Anything else: drop the date rather than guess.
+ */
+function alignDueDate(type, dueDate, quote) {
+  if (!dueDate) return null;
+  const quoted = extractIsoDates(quote);
+  if (!quoted.length) return dueDate;
+  if (quoted.includes(dueDate)) return dueDate;
+  if ((type === 'renewal' || type === 'termination_notice') && quoted.length === 1) {
+    return quoted[0];
+  }
+  return null;
+}
+
+/**
+ * Turns model output into validated obligations.
+ *
+ * @param {object} raw model item
+ * @param {string} [pageText] page text the quote must be verbatim in
  * @returns {{obligation: import('./schema.js').Obligation|null, reason: string|null}}
  */
-export function normalizeObligation(raw) {
+export function normalizeObligation(raw, pageText) {
   if (!raw || typeof raw !== 'object') return { obligation: null, reason: 'not an object' };
 
   const summary = cleanString(raw.summary ?? raw.description ?? raw.title, MAX_SUMMARY_CHARS);
@@ -113,12 +148,20 @@ export function normalizeObligation(raw) {
   const sourceQuote = cleanString(raw.sourceQuote ?? raw.quote ?? raw.evidence, MAX_QUOTE_CHARS);
   if (!sourceQuote) return { obligation: null, reason: 'missing source quote' };
 
+  if (pageText && !isVerbatimQuote(sourceQuote, pageText)) {
+    return { obligation: null, reason: 'quote not verbatim' };
+  }
+
+  const type = normalizeType(raw.type);
+  const dueDate = alignDueDate(type, normalizeDate(raw.dueDate ?? raw.date), sourceQuote);
+  const noticeDays = type === 'payment' ? null : normalizeNoticeDays(raw.noticeDays ?? raw.notice);
+
   return {
     obligation: {
-      type: normalizeType(raw.type),
+      type,
       summary,
-      dueDate: normalizeDate(raw.dueDate ?? raw.date),
-      noticeDays: normalizeNoticeDays(raw.noticeDays ?? raw.notice),
+      dueDate,
+      noticeDays,
       counterparty: cleanString(raw.counterparty ?? raw.party, 120),
       amount: cleanString(raw.amount, 80),
       sourceQuote,
@@ -131,7 +174,7 @@ export function normalizeObligation(raw) {
 /**
  * @returns {{obligations: import('./schema.js').Obligation[], dropped: Array<{reason: string}>}}
  */
-export function normalizeExtraction(raw) {
+export function normalizeExtraction(raw, pageText) {
   const list = Array.isArray(raw)
     ? raw
     : Array.isArray(raw?.obligations)
@@ -149,7 +192,7 @@ export function normalizeExtraction(raw) {
       dropped.push({ reason: 'over limit' });
       continue;
     }
-    const { obligation, reason } = normalizeObligation(item);
+    const { obligation, reason } = normalizeObligation(item, pageText);
     if (!obligation) {
       dropped.push({ reason: reason ?? 'invalid' });
       continue;

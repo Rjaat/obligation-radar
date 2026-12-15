@@ -133,7 +133,10 @@ function PageExtraction({ pageId, onSaved }) {
 
           {result.dropped && result.dropped.length ? (
             <Text size="small">
-              {result.dropped.length} item(s) dropped by validation.
+              {result.dropped.length} item(s) dropped by validation
+              {result.dropped.some((d) => d.reason)
+                ? ` (${result.dropped.map((d) => d.reason).join('; ')})`
+                : '.'}
             </Text>
           ) : null}
         </Stack>

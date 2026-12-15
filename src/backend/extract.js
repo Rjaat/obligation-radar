@@ -24,7 +24,7 @@ export async function extractFromPage(pageId) {
   });
 
   const parsed = parseJsonLoose(raw);
-  const { obligations, dropped } = normalizeExtraction(parsed);
+  const { obligations, dropped } = normalizeExtraction(parsed, page.text);
 
   const record = await savePageExtraction({
     pageId: page.pageId,
