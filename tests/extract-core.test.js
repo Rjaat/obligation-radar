@@ -14,6 +14,7 @@ import {
   enrichObligations,
   extractIsoDates,
   isIsoDate,
+  resolveDueDate,
   subtractDays,
 } from '../src/lib/dates.js';
 
@@ -239,6 +240,12 @@ test('normalizeExtraction drops non-verbatim items when page text is supplied', 
   );
   assert.equal(obligations.length, 1);
   assert.deepEqual(dropped, [{ reason: 'quote not verbatim' }]);
+});
+
+test('resolveDueDate prefers the action date', () => {
+  assert.equal(resolveDueDate({ dueDate: '2027-03-01' }, '2026-12-31'), '2026-12-31');
+  assert.equal(resolveDueDate({ dueDate: '2027-03-01' }, null), '2027-03-01');
+  assert.equal(resolveDueDate({ dueDate: null }, null), null);
 });
 
 test('sortByUrgency puts soonest action first and undated last', () => {

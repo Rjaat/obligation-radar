@@ -1,5 +1,6 @@
 /** Create Jira issues for obligations. One issue per obligation. */
 import api, { route } from '@forge/api';
+import { resolveDueDate } from '../lib/dates.js';
 
 function paragraph(text) {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
@@ -35,7 +36,8 @@ export async function createIssue({ projectKey, obligation, pageTitle, pageUrl, 
     issuetype: { name: 'Task' },
   };
 
-  if (obligation.dueDate) fields.duedate = obligation.dueDate;
+  const due = resolveDueDate(obligation, actionDate);
+  if (due) fields.duedate = due;
 
   const res = await api.asApp().requestJira(route`/rest/api/3/issue`, {
     method: 'POST',

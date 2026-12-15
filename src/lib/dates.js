@@ -108,3 +108,8 @@ export function enrichObligations(obligations) {
     };
   });
 }
+
+/** The date a Jira issue should be due: the date to act, falling back to the due date. */
+export function resolveDueDate(obligation, actionDate) {
+  return actionDate || obligation?.dueDate || null;
+}
