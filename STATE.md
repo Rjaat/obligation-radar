@@ -1,8 +1,8 @@
 # STATE — resume here
 
 **Deadline:** Codegeist 2026, 22 Dec 2026 12:00 PM PT = **23 Dec, 1:30 AM IST**
-**Current phase:** Day 1 — v2.5.0 deployed and installed. Waiting on first real extraction test.
-**Status:** 🟢 v2.5.0 deployed + upgraded on Confluence and Jira. First click test pending.
+**Current phase:** Day 1 — v2.6.0 deployed and installed. Running the first extraction test with the corrected sample.
+**Status:** 🟢 v2.6.0 deployed + upgraded on Confluence and Jira. Extraction test pending.
 
 ## Key facts
 
@@ -15,7 +15,7 @@
 | Node requirement | 22.x LTS or 24.x — **23 is unsupported** |
 | Forge CLI | not installed on this machine yet |
 | `app.id` | `ari:cloud:ecosystem::app/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2` |
-| Deployed version | 2.5.0 (development) |
+| Deployed version | 2.6.0 (development) |
 | Demo site | https://one-atlas-nhqn.atlassian.net |
 | Installed on | Confluence + Jira |
 | Runs on Atlassian | eligible |
@@ -28,8 +28,8 @@
 4. [x] `forge deploy` → v2.1.0, lint clean, Runs on Atlassian eligible
 5. [x] Installed on Confluence and Jira at one-atlas-nhqn.atlassian.net
 6. [x] v2.5.0 deployed and upgraded on both products
-7. [ ] Open dashboard → Check available models → record the list
-8. [ ] Extract from a page with `examples/sample-contract.md`; verify 60-day notice and act-by 2026-12-31
+7. [x] Dashboard loads; model list includes claude-sonnet-5 (active)
+8. [ ] Extract updated sample; verify renewal due 2027-03-01 / notice 60 / act by 2026-12-31, payment due "not stated", no liability row, no non-compete
 9. [ ] Seed the demo site with `examples/sample-contract.md`
 10. [ ] Dashboard + create-reminders against a real Jira project
 11. [ ] Enable MCP tools in admin, connect one external client
@@ -59,3 +59,5 @@
 | 14 Dec | No `webtrigger` module | It drops the Runs on Atlassian badge, which is a selling point. Diagnostics live in the dashboard instead |
 | 14 Dec | `NODE_OPTIONS=--dns-result-order=ipv4first` | This network has broken IPv6; Forge CLI fails with ENETUNREACH otherwise |
 | 15 Dec | `@forge/resolver` v2 must use `makeResolver`, not `new Resolver()` | The default import crashed the bundle at load (`out_namespaceObject is not a constructor`); every resolver call hung. Dashboard now shows errors instead of spinning |
+| 15 Dec | Content action must enrich obligations with `actionDate`/`daysUntilAction` | It returned raw model objects, so the page UI showed "no date" even though the dashboard computed it. Shared via `enrichObligations` in `lib/dates.js` |
+| 15 Dec | Sample contract aligned to demo: start 1 Mar 2026, expiry 1 Mar 2027, liability clause removed | The old file had a cap clause and a 3 Jan start, contradicting the demo's "no cap / 31 Dec" beats |
