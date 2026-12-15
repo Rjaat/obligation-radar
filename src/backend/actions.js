@@ -6,21 +6,16 @@
  */
 import { listExtractions, getConfig } from './store.js';
 import { createIssues } from './jira.js';
-import { actionDate, daysUntil } from '../lib/dates.js';
+import { enrichObligations, daysUntil } from '../lib/dates.js';
 
 function flatten(record) {
-  return (record.obligations ?? []).map((obligation) => {
-    const act = actionDate(obligation);
-    return {
-      ...obligation,
-      pageId: record.pageId,
-      pageTitle: record.pageTitle,
-      spaceKey: record.spaceKey,
-      extractedAt: record.extractedAt,
-      actionDate: act,
-      daysUntilAction: act ? daysUntil(act) : null,
-    };
-  });
+  return enrichObligations(record.obligations ?? []).map((obligation) => ({
+    ...obligation,
+    pageId: record.pageId,
+    pageTitle: record.pageTitle,
+    spaceKey: record.spaceKey,
+    extractedAt: record.extractedAt,
+  }));
 }
 
 function sortByAction(items) {

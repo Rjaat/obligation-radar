@@ -11,6 +11,7 @@ import {
   actionDate,
   addDays,
   daysUntil,
+  enrichObligations,
   isIsoDate,
   subtractDays,
 } from '../src/lib/dates.js';
@@ -129,6 +130,16 @@ test('actionDate subtracts the notice period', () => {
   assert.equal(actionDate({ dueDate: '2027-03-01', noticeDays: 60 }), '2026-12-31');
   assert.equal(actionDate({ dueDate: '2027-03-01', noticeDays: null }), '2027-03-01');
   assert.equal(actionDate({ dueDate: null, noticeDays: 60 }), null);
+});
+
+test('enrichObligations adds the action date and countdown', () => {
+  const [dated] = enrichObligations([{ dueDate: '2027-03-01', noticeDays: 60 }]);
+  assert.equal(dated.actionDate, '2026-12-31');
+  assert.equal(dated.daysUntilAction, daysUntil('2026-12-31'));
+
+  const [undated] = enrichObligations([{ dueDate: null, noticeDays: 60 }]);
+  assert.equal(undated.actionDate, null);
+  assert.equal(undated.daysUntilAction, null);
 });
 
 test('sortByUrgency puts soonest action first and undated last', () => {

@@ -7,8 +7,8 @@ read as real.
 
 Show a Confluence page with a real-looking contract.
 
-> "This is a master services agreement. Clause 9.2 says it renews automatically for twelve
-> months, and either party can cancel with sixty days' notice. Nobody reads clause 9.2
+> "This is a master services agreement. Section 3 says it renews automatically for twelve
+> months, and either party can cancel with sixty days' notice. Nobody reads Section 3
 > until the renewal has already happened."
 
 ## 0:25–0:50 — The wrong tool
@@ -26,15 +26,17 @@ Back to Confluence. **⋯ → Extract obligations**.
 > "Obligation Radar reads the page and returns a fixed schema. Type, summary, due date,
 > notice period, counterparty, amount, and the sentence it came from."
 
-Point at the rows. Then point at a `not stated`:
+Point at the payment row. It says payment is due within thirty days of the invoice
+date, but the contract has no invoice date — so the due date is "not stated". The app
+does not invent one.
 
-> "This contract has no liability cap. The field is null, and the UI says 'not stated'.
-> It does not guess. That is the whole design."
+Then point at the absence of a liability row: this contract has no liability clause,
+and the extraction does not manufacture a cap to fill the schema.
 
 Point at the action date:
 
-> "The renewal date is 1 March. With sixty days' notice, the date you actually have to act
-> is 31 December. That is the number the dashboard sorts by."
+> "The renewal date is 1 March 2027. With sixty days' notice, the date you actually have to act
+> is 31 December 2026. That is the number the dashboard sorts by."
 
 ## 1:40–2:20 — Create work
 
@@ -79,10 +81,10 @@ Ask: "What renews this quarter?" Then: "Create reminders for those."
 
 | # | Shot | Notes |
 |---|---|---|
-| 1 | Contract page, clause 9.2 highlighted | Zoom to 125% on the clause |
+| 1 | Contract page, Section 3 highlighted | Zoom to 125% on the section |
 | 2 | Generic chat inventing a notice period | Blur the product name |
 | 3 | Page menu → Extract obligations | Show the loading state |
-| 4 | Result rows, `not stated` visible | Hold 3 seconds |
+| 4 | Result rows, `not stated` visible on the payment due date | Hold 3 seconds |
 | 5 | Action date vs renewal date | Circle both |
 | 6 | Dashboard, urgency badges | |
 | 7 | Create reminders → Jira issue | Show the real issue key |

@@ -3,6 +3,7 @@ import { makeResolver } from '@forge/resolver';
 import { extractFromPage } from './extract.js';
 import { createReminders, listObligations } from './actions.js';
 import { availableModels } from './llm.js';
+import { enrichObligations } from '../lib/dates.js';
 import {
   deletePageExtraction,
   getConfig,
@@ -32,7 +33,7 @@ const handlers = {
       pageId: result.page.pageId,
       pageTitle: result.page.title,
       spaceKey: result.page.spaceKey,
-      obligations: result.obligations,
+      obligations: enrichObligations(result.obligations),
       dropped: result.dropped,
       note: result.note ?? null,
       parsed: result.parsed ?? true,

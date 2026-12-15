@@ -55,3 +55,15 @@ export function actionDate(obligation) {
   const notice = Number.isInteger(obligation.noticeDays) ? obligation.noticeDays : 0;
   return subtractDays(obligation.dueDate, notice);
 }
+
+/** Add the derived action date and countdown to each obligation. */
+export function enrichObligations(obligations) {
+  return (obligations ?? []).map((obligation) => {
+    const act = actionDate(obligation);
+    return {
+      ...obligation,
+      actionDate: act,
+      daysUntilAction: act ? daysUntil(act) : null,
+    };
+  });
+}
