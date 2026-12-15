@@ -149,11 +149,25 @@ function Dashboard() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [models, setModels] = useState(null);
+  const [loadError, setLoadError] = useState(null);
 
   const load = useCallback(async () => {
-    const [listed, cfg] = await Promise.all([invoke('list'), invoke('getConfig')]);
-    setData(listed);
-    setProjectKey(cfg?.projectKey ?? '');
+    setLoadError(null);
+    try {
+      // Belt and braces: if the backend never answers, show the error instead
+      // of an endless spinner.
+      const response = await Promise.race([
+        Promise.all([invoke('list'), invoke('getConfig')]),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Backend did not respond in 30s.')), 30000),
+        ),
+      ]);
+      const [listed, cfg] = response;
+      setData(listed);
+      setProjectKey(cfg?.projectKey ?? '');
+    } catch (err) {
+      setLoadError(String(err?.message ?? err));
+    }
   }, []);
 
   useEffect(() => {
@@ -194,7 +208,12 @@ function Dashboard() {
   const checkModels = useCallback(async () => {
     setModels({ loading: true });
     try {
-      const response = await invoke('debugModels');
+      const response = await Promise.race([
+        invoke('debugModels'),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Model check timed out after 30s.')), 30000),
+        ),
+      ]);
       setModels(response?.error ? { error: response.error } : { list: response?.models ?? [] });
     } catch (err) {
       setModels({ error: String(err?.message ?? err) });
@@ -214,7 +233,23 @@ function Dashboard() {
     [obligations],
   );
 
-  if (!data) return <Spinner size="medium" />;
+  if (!data) {
+    return (
+      <Stack space="space.150">
+        <Heading size="medium">Obligation Radar</Heading>
+        {loadError ? (
+          <SectionMessage appearance="error" title="Could not load the dashboard">
+            <Text>{loadError}</Text>
+            <Box paddingBlockStart="space.100">
+              <Button onClick={load}>Retry</Button>
+            </Box>
+          </SectionMessage>
+        ) : (
+          <Spinner size="medium" />
+        )}
+      </Stack>
+    );
+  }
 
   return (
     <Stack space="space.200">

@@ -1,5 +1,5 @@
 /** Resolvers for the UI Kit frontend. */
-import Resolver from '@forge/resolver';
+import { makeResolver } from '@forge/resolver';
 import { extractFromPage } from './extract.js';
 import { createReminders, listObligations } from './actions.js';
 import { availableModels } from './llm.js';
@@ -10,12 +10,23 @@ import {
   setConfig,
 } from './store.js';
 
-const resolver = new Resolver();
-
-resolver.define('extract', async (req) => {
-  const pageId = req?.payload?.pageId ?? req?.context?.extension?.content?.id;
-  if (!pageId) return { error: 'No page id in context.' };
+/**
+ * Wrap a handler so a backend failure comes back as { error } instead of a
+ * rejected bridge call. A rejected call would leave the UI on a spinner with
+ * no explanation.
+ */
+const safe = (fn) => async (req) => {
   try {
+    return await fn(req);
+  } catch (error) {
+    return { error: String(error?.message ?? error) };
+  }
+};
+
+const handlers = {
+  extract: safe(async (req) => {
+    const pageId = req?.payload?.pageId ?? req?.context?.extension?.content?.id;
+    if (!pageId) return { error: 'No page id in context.' };
     const result = await extractFromPage(String(pageId));
     return {
       pageId: result.page.pageId,
@@ -26,57 +37,45 @@ resolver.define('extract', async (req) => {
       note: result.note ?? null,
       parsed: result.parsed ?? true,
     };
-  } catch (error) {
-    return { error: String(error.message ?? error) };
-  }
-});
+  }),
 
-resolver.define('list', async () => {
-  const records = await listExtractions();
-  const flat = await listObligations({});
-  return {
-    pages: records.map((record) => ({
-      pageId: record.pageId,
-      pageTitle: record.pageTitle,
-      spaceKey: record.spaceKey,
-      extractedAt: record.extractedAt,
-      count: (record.obligations ?? []).length,
-    })),
-    obligations: flat.obligations,
-  };
-});
+  list: safe(async () => {
+    const records = await listExtractions();
+    const flat = await listObligations({});
+    return {
+      pages: records.map((record) => ({
+        pageId: record.pageId,
+        pageTitle: record.pageTitle,
+        spaceKey: record.spaceKey,
+        extractedAt: record.extractedAt,
+        count: (record.obligations ?? []).length,
+      })),
+      obligations: flat.obligations,
+    };
+  }),
 
-resolver.define('getConfig', async () => getConfig());
+  getConfig: safe(async () => getConfig()),
 
-resolver.define('saveConfig', async (req) => {
-  const projectKey = req?.payload?.projectKey?.trim() || null;
-  return setConfig({ projectKey });
-});
+  saveConfig: safe(async (req) => {
+    const projectKey = req?.payload?.projectKey?.trim() || null;
+    return setConfig({ projectKey });
+  }),
 
-resolver.define('createReminders', async (req) => {
-  const withinDays = Number(req?.payload?.withinDays ?? 90);
-  const projectKey = req?.payload?.projectKey?.trim() || undefined;
-  try {
+  createReminders: safe(async (req) => {
+    const withinDays = Number(req?.payload?.withinDays ?? 90);
+    const projectKey = req?.payload?.projectKey?.trim() || undefined;
     return await createReminders({ withinDays, projectKey });
-  } catch (error) {
-    return { error: String(error.message ?? error) };
-  }
-});
+  }),
 
-resolver.define('delete', async (req) => {
-  const pageId = req?.payload?.pageId;
-  if (!pageId) return { error: 'No page id.' };
-  await deletePageExtraction(String(pageId));
-  return { ok: true };
-});
+  delete: safe(async (req) => {
+    const pageId = req?.payload?.pageId;
+    if (!pageId) return { error: 'No page id.' };
+    await deletePageExtraction(String(pageId));
+    return { ok: true };
+  }),
 
-/** Diagnostic: which Claude models this site can call. */
-resolver.define('debugModels', async () => {
-  try {
-    return { models: await availableModels() };
-  } catch (error) {
-    return { error: String(error?.message ?? error) };
-  }
-});
+  /** Diagnostic: which Claude models this site can call. */
+  debugModels: safe(async () => ({ models: await availableModels() })),
+};
 
-export const handler = resolver.getDefinitions();
+export const handler = makeResolver(handlers);
