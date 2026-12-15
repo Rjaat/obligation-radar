@@ -13,6 +13,7 @@ app:
 permissions:
   scopes:
     - read:confluence-content.all
+    - read:page:confluence
     - read:jira-work
     - write:jira-work
     - storage:app
