@@ -152,6 +152,7 @@ function Dashboard() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [models, setModels] = useState(null);
+  const [projects, setProjects] = useState(null);
   const [loadError, setLoadError] = useState(null);
 
   const load = useCallback(async () => {
@@ -207,6 +208,28 @@ function Dashboard() {
       setBusy(false);
     }
   }, [projectKey, withinDays]);
+
+  const loadProjects = useCallback(async () => {
+    setProjects({ loading: true });
+    try {
+      const response = await invoke('listProjects');
+      setProjects(response?.error ? { error: response.error } : { list: response?.projects ?? [] });
+    } catch (err) {
+      setProjects({ error: String(err?.message ?? err) });
+    }
+  }, []);
+
+  const useProject = useCallback(async (key) => {
+    setProjectKey(key);
+    try {
+      const saved = await invoke('saveConfig', { projectKey: key });
+      const savedKey = saved?.projectKey ?? key;
+      setProjectKey(savedKey);
+      setMessage({ appearance: 'success', text: `Project ${savedKey} saved.` });
+    } catch (err) {
+      setMessage({ appearance: 'error', text: String(err?.message ?? err) });
+    }
+  }, []);
 
   const checkModels = useCallback(async () => {
     setModels({ loading: true });
@@ -271,6 +294,34 @@ function Dashboard() {
         />
         <Button onClick={saveProject}>Save</Button>
       </Inline>
+
+      <Box paddingBlockStart="space.100">
+        <Inline space="space.100" alignBlock="center">
+          <Button onClick={loadProjects}>Load Jira projects</Button>
+          {projects?.loading ? <Spinner size="small" /> : null}
+        </Inline>
+        {projects?.error ? (
+          <SectionMessage appearance="error" title="Could not list Jira projects">
+            <Text>{projects.error}</Text>
+          </SectionMessage>
+        ) : null}
+        {projects?.list?.length ? (
+          <Stack space="space.050">
+            {projects.list.map((project) => (
+              <Inline key={project.key} space="space.100" alignBlock="center">
+                <Text weight="bold">{project.key}</Text>
+                <Text>{project.name}</Text>
+                {project.projectType ? (
+                  <Text size="small">({project.projectType})</Text>
+                ) : null}
+                <Button onClick={() => useProject(project.key)}>Use</Button>
+              </Inline>
+            ))}
+          </Stack>
+        ) : projects?.list ? (
+          <Text size="small">No Jira projects are visible to the app.</Text>
+        ) : null}
+      </Box>
 
       <Inline space="space.100" alignBlock="end">
         <Textfield

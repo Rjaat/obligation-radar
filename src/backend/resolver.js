@@ -2,6 +2,7 @@
 import { makeResolver } from '@forge/resolver';
 import { extractFromPage } from './extract.js';
 import { createReminders, listObligations } from './actions.js';
+import { listProjects as fetchProjects } from './jira.js';
 import { availableModels } from './llm.js';
 import { enrichObligations } from '../lib/dates.js';
 import {
@@ -59,6 +60,8 @@ const handlers = {
       obligations: flat.obligations,
     };
   }),
+
+  listProjects: safe(async () => ({ projects: await fetchProjects() })),
 
   getConfig: safe(async () => getConfig()),
 

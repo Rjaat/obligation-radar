@@ -1,6 +1,7 @@
 /** Create Jira issues for obligations. One issue per obligation. */
 import api, { route } from '@forge/api';
 import { resolveDueDate } from '../lib/dates.js';
+import { normalizeProjects } from '../lib/jira-projects.js';
 
 function paragraph(text) {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
@@ -52,6 +53,19 @@ export async function createIssue({ projectKey, obligation, pageTitle, pageUrl, 
     throw new Error(`Jira ${res.status}: ${message}`);
   }
   return { key: data.key, id: data.id, url: `${data.self ?? ''}` };
+}
+
+export async function listProjects() {
+  const res = await api.asApp().requestJira(route`/rest/api/3/project`, {
+    headers: { Accept: 'application/json' },
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Jira ${res.status}: ${body.slice(0, 200)}`);
+  }
+
+  return normalizeProjects(await res.json().catch(() => null));
 }
 
 export async function createIssues({ projectKey, items }) {
