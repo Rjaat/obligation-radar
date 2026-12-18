@@ -92,6 +92,20 @@ Ask: "What renews this quarter?" Then: "Create reminders for those."
 | 9 | Rovo chat answer | |
 | 10 | Closing card: repo + install link | |
 
+## Pre-flight (before you hit record)
+
+- App is frozen at 3.3.0. Do not redeploy mid-recording.
+- Hard-refresh the Confluence page and the dashboard; confirm 4 obligations and the LEO issue.
+- Have the sample page open, the dashboard open in a tab, Jira LEO open, and the MCP/Rovo
+  client ready if those segments are in.
+- Decide the MCP/Rovo segments now based on the test. If they fail, cut 2:20–3:35 and end
+  after the Jira issue; update the submission text accordingly.
+- If you re-run Create reminders, it creates a second LEO issue. That's fine for the video;
+  delete the test issue(s) afterward if you want a clean board.
+- Check mic/audio, close notifications, browser at 100% (or 125% for the clause), 1080p.
+- Rehearse the install link on a fresh site before recording, even though the video shows
+  the demo site. The submission link must work for a judge who is not the app owner.
+
 ## Rules
 
 - Under 5 minutes. 4:00 is the target.

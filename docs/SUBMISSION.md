@@ -23,7 +23,7 @@ Apps for Business Teams
 Contract pages live in Confluence and nobody reads them until a renewal has already
 passed. The date that matters is not the renewal date; it is the renewal date minus the
 notice period. A contract that renews on 1 March with 60 days' notice has to be cancelled
-by 31 December, and that fact is buried in clause 9.2.
+by 31 December, and that fact is buried in the renewal clause (Section 3).
 
 We also kept hitting a second problem. General assistants answer every question, including
 the ones the contract does not answer. Ask for a liability cap that isn't there and you
@@ -39,11 +39,38 @@ type, summary, due date, notice period, counterparty, amount, and a verbatim sou
   without a supporting quote.
 - **It computes the real deadline.** `actionDate = dueDate - noticeDays`. The dashboard
   sorts by that, not by the renewal date.
-- **It creates work.** One Jira issue per obligation, due date set, source quote in the
-  description.
+- **It creates work.** One Jira issue per in-window obligation that has an action date,
+  due to the action date (not the renewal date), with the source quote in the description.
 - **It answers questions.** The same three functions are exposed as MCP tools and as a
   Rovo agent, so "what renews in the next 90 days?" works from Rovo chat or from Claude
   Desktop.
+
+## Verified in our demo
+
+- Extraction on `examples/sample-contract.md` returns 4 obligations. The renewal is
+  **2027-03-01**, 60 days' notice, **act by 2026-12-31** (16 days out). The payment row
+  has **not stated** for due and notice (the 30 days is a payment term, not notice).
+  The deliverable's due date is **not stated** by design: the page says "90 days of the
+  Effective Date" but never states an actual date, and the app does not infer one.
+  The assignment row is kept with a verbatim quote.
+- Every row shows the source page title.
+- The dashboard lists the obligations, can list Jira projects, and was pointed at **LEO
+  (Legal Team)**. **Create reminders** created a real Jira issue for the renewal, due
+  **2026-12-31**. (Issue key/URL: add after the test run.)
+- The 401 scope bug and the resolver bundle crash were fixed during the build; the
+  current build is the one the demo uses.
+
+## How judges can install and test
+
+1. Install from the Forge installation link below (Jira and/or Confluence). The installer
+   must be a workspace admin. Test on a fresh site/workspace, not the demo site.
+2. Open Confluence, create a page, and paste the contents of
+   [`examples/sample-contract.md`](https://github.com/Rjaat/obligation-radar/blob/main/examples/sample-contract.md).
+3. Page menu **⋯ → Extract obligations**. Expected: 4 obligations, renewal act-by
+   2026-12-31, payment due/notice "not stated", page titles present.
+4. Open **Apps → Obligation Radar**, use a Jira project from the picker (LEO is the
+   tested one), and click **Create reminders**. Expected: 1 issue created for the renewal,
+   due 2026-12-31.
 
 ## How we built it
 
@@ -90,6 +117,14 @@ forge, atlassian-connect, react, ui-kit, rovo, mcp, claude, jira-rest, confluenc
 
 ## Links
 
-- Repository: https://github.com/Rjaat/obligation-radar
-- Installation link: [add after `forge install`]
-- Demo video: [add YouTube URL]
+- Repository: https://github.com/Rjaat/obligation-radar (public)
+- Demo site: https://one-atlas-nhqn.atlassian.net
+- Dashboard: https://one-atlas-nhqn.atlassian.net/wiki/apps/f92c3a2c-61e5-4d1d-aeea-94a84c057fe2/a68f2a76-fcdf-4b20-88d5-eb0a87706b2a/obligation-radar
+- Installation link: [generate via Forge → Distribution → Sharing, then paste here]
+- Demo video: [paste public YouTube URL]
+
+To create the installation link: deploy/share the app from the Forge developer console
+→ Distribution → Distribution controls → Edit → **Sharing** (not "sharing within
+organization") → select Jira and/or Confluence → save → copy the link. Test it on a
+fresh workspace with an admin who is not the app owner. A `licensing` entry or a
+Marketplace submission disables this link; this manifest has neither.
