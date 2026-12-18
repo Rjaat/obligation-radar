@@ -22,35 +22,31 @@
 
 ## Next actions
 
+Deadline: 22 Dec 2026 12:00 PM PT. Today: 18 Dec.
+
 1. [x] Node 22.24.0 via nvm
 2. [x] Forge CLI 16.1.0, logged in
 3. [x] `forge register` → app id committed
 4. [x] `forge deploy` → v2.1.0, lint clean, Runs on Atlassian eligible
 5. [x] Installed on Confluence and Jira at one-atlas-nhqn.atlassian.net
-6. [x] v2.5.0 deployed and upgraded on both products
-7. [x] Dashboard loads; model list includes claude-sonnet-5 (active)
-8. [x] Extraction verified: renewal 2027-03-01/60/2026-12-31 (16d), payment notice not stated, page titles on all rows, assignment kept verbatim. Deliverable due "not stated" by design (no date inference).
-9. [ ] Seed the demo site with `examples/sample-contract.md`
-10. [ ] Dashboard + create-reminders against a real Jira project
-11. [ ] Enable MCP tools in admin, connect one external client
-12. [ ] Test the Rovo agent
-13. [ ] Record the video from `docs/DEMO-SCRIPT.md`
-14. [ ] Submit on Devpost before 22 Dec 12:00 PM PT
+6. [x] Dashboard loads; model list includes claude-sonnet-5 (active)
+7. [x] Extraction verified: renewal 2027-03-01/60/2026-12-31 (16d), payment notice not stated, page titles, assignment verbatim; deliverable due "not stated" by design
+8. [x] Demo page published with the sample contract
+9. [x] Dashboard + project picker + Create reminders verified: LEO issue created (user reports success; key/date confirmation pending)
+10. [ ] Enable MCP tools in admin, connect one external client, test `list-obligations` / `upcoming-renewals`
+11. [ ] Test the Rovo agent ("What renews in the next 90 days?")
+12. [ ] Record the 4-minute video from `docs/DEMO-SCRIPT.md` (public YouTube), freezing 3.3.0
+13. [ ] Make `github.com/Rjaat/obligation-radar` public (currently private; scanned clean)
+14. [ ] Add install link ("Start sharing your app", tested on a fresh site) + video URL to `docs/SUBMISSION.md`; fix "clause 9.2" → "Section 3"; clarify Jira issues cover in-window obligations with an action date
+15. [ ] Submit on Devpost before 22 Dec 12:00 PM PT, with buffer
+16. [ ] Optional: revoke the GitHub PAT shared earlier; Lego Visualize Collection
 
 ## Known unknowns
 
-- **Forge LLM response shape.** `readLlmText` handles five shapes defensively. Confirm on
-  the first real call and delete the dead branches.
-- **`rovo:mcp` / `rovo:agent` manifest validation.** Both are Preview. If either blocks
-  `forge deploy`, deploy the main app first, then add the bonus modules in a second
-  commit so the working app is never blocked.
-- **Jira issue key/URL and due-date confirmation** from the successful create-reminders run (user reports success, details pending).
-- **Rovo/MCP preview modules** are not yet exercised end to end; test before the video.
-- **Whether the site has any Jira projects the app can see.** The picker will answer this; if empty, create a team-managed project and reload.
-- **Jira creation path (still unverified).** `createReminders`/Jira issue creation is still unverified end to end. Needs a real project key; expected 1 issue (renewal, 2026-12-31).
-- **Confluence scope grant.** v3.0.0 upgraded both installs; the retest is the proof. If the 401 persists, clean-uninstall/reinstall rather than another upgrade.
-- **`app.rovo` metadata.** Required for `rovo:mcp` apps from 5 Jan 2027. Not needed for
-  this submission but add it if the app stays live.
+- **MCP/Rovo end to end.** Both are Preview modules and untested. Test before the video; if they fail, fix or cut those demo segments rather than claim them.
+- **Install link for a development app.** "Start sharing your app" is the intended path; test on a site that has never had the app. If judges can't install it, the demo site + repo + video is the fallback — check the Devpost requirements.
+- **Jira issue key/URL and due-date confirmation** from the successful LEO run (user reports success; details pending).
+- **`app.rovo` metadata.** Required for `rovo:mcp` apps from 5 Jan 2027; not needed for this submission, but add if the app stays live.
 
 ## Decisions
 
@@ -71,4 +67,6 @@
 | 15 Dec | Jira issue due date = action date, not due date | The renewal's due date is 2027-03-01 but the deadline to act is 2026-12-31; using dueDate would put the issue after the deadline. `resolveDueDate` prefers actionDate |
 | 15 Dec | No date inference for deliverable ("90 days of Effective Date" → not stated) | The no-inference rule is the product; inventing 2026-05-30 would contradict it. Demo accepts either |
 | 15 Dec | Verbatim quote check + date-vs-quote alignment | Catches paraphrased quotes and the renewal's 2027-01-01 error. Assignment kept after the model started quoting verbatim; drops now show reasons |
+| 18 Dec | Freeze the app at 3.3.0 for the recording | Further deploys need reinstall/re-test immediately before shooting |
+| 18 Dec | Repo must be public for judges | Currently private; scanned clean (no env files or tokens) |
 | 15 Dec | Sample contract aligned to demo: start 1 Mar 2026, expiry 1 Mar 2027, liability clause removed | The old file had a cap clause and a 3 Jan start, contradicting the demo's "no cap / 31 Dec" beats |
